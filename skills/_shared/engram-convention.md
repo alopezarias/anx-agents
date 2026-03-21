@@ -30,6 +30,28 @@ scope:     project
 
 **Exception**: `sdd-init` uses `sdd-init/{project-name}` as both title and topic_key (it's project-scoped, not change-scoped).
 
+## Documentation-Layer Outputs (Phase 1)
+
+Phase 1 documentation-layer outputs are structured text only. They are derived from canonical SDD artifacts and are returned inline or embedded in the phase result by default.
+
+Default Phase 1 behavior:
+
+- Do NOT create separate Engram artifacts for post-proposal, post-spec, post-design, post-tasks, PR-draft, or Medium-note outputs by default.
+- Persist the canonical SDD artifact (`proposal`, `spec`, `design`, `tasks`, `verify-report`, `archive-report`) and let the derived documentation output travel with that phase response.
+- Track checkpoint progress in the `state` artifact via `derived_checkpoints`; do not model documentation outputs as new canonical phases.
+
+If a later phase introduces standalone persistence for documentation outputs, use deterministic names under a distinct documentation namespace so they cannot be mistaken for canonical artifacts. Recommended future shape:
+
+```yaml
+title:     sdd/{change-name}/docs/{checkpoint-name}
+topic_key: sdd/{change-name}/docs/{checkpoint-name}
+type:      architecture
+project:   {project}
+scope:     project
+```
+
+Examples of future-only `checkpoint-name` values: `proposal-note`, `issue-draft`, `spec-note`, `design-note`, `task-note`, `pr-output`, `medium-note`.
+
 ### State Artifact
 
 The orchestrator persists DAG state after each phase transition to enable recovery after context compaction:
@@ -40,11 +62,17 @@ mem_save(
   topic_key: "sdd/{change-name}/state",
   type: "architecture",
   project: "{project}",
-  content: "change: {change-name}\nphase: {last-phase}\nartifact_store: engram\nartifacts:\n  proposal: true\n  specs: true\n  design: false\n  tasks: false\ntasks_progress:\n  completed: []\n  pending: []\nlast_updated: {ISO date}"
+  content: "change: {change-name}\ncanonical_phase: proposal\nworkflow_state: 2.5\nartifact_store: engram\nartifacts:\n  proposal: true\n  spec: false\n  design: false\n  tasks: false\n  apply-progress: false\n  verify-report: false\n  archive-report: false\nderived_checkpoints:\n  state_2_5_issue_draft: done\n  state_8_pr_output: pending\n  state_9_archive_complete: pending\n  state_10_medium_note: pending\nlast_completed_phase: proposal\nnext_recommended_phase: spec\nlast_updated: {ISO date}"
 )
 ```
 
 Recovery: `mem_search("sdd/{change-name}/state")` → `mem_get_observation(id)` → parse YAML → restore orchestrator state.
+
+The key distinction is:
+
+- `canonical_phase` answers "where are we in the real SDD DAG?"
+- `workflow_state` answers "which user-visible checkpoint are we at right now?"
+- `derived_checkpoints` answers "which overlay outputs/checkpoints have been emitted?"
 
 ### Example
 

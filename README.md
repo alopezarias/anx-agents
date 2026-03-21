@@ -51,7 +51,7 @@ Three concepts:
 
 1. **Delegate-first architecture** — Your main agent becomes an orchestrator that delegates all real work to specialized sub-agents. Each sub-agent gets a fresh context, does focused work, and returns only a summary. [Learn more →](docs/architecture.md)
 
-2. **Spec-Driven Development (SDD)** — A DAG of phases: `explore → propose → spec + design → tasks → apply → verify → archive`. Each phase is a skill that any AI agent can run. [See the phases →](docs/sub-agents.md)
+2. **Spec-Driven Development (SDD)** — A DAG of phases: `explore → propose → spec + design → tasks → apply → verify → archive`. User-visible checkpoints can layer on top of that DAG, but the DAG stays canonical. [See the phases →](docs/sub-agents.md)
 
 3. **Your skills, pre-loaded** — A skill registry catalogs your coding standards (React, TDD, Tailwind, etc.) and the orchestrator passes them to every sub-agent automatically. [Details →](docs/sub-agents.md#skill-registry)
 
@@ -75,13 +75,45 @@ For manual installation or per-tool setup, see [docs/installation.md](docs/insta
 |---------|-------------|
 | `/sdd-init` | Initialize SDD context. Detects stack, bootstraps persistence, builds skill registry. |
 | `/sdd-explore <topic>` | Investigate an idea. Reads codebase, compares approaches. No files created. |
-| `/sdd-new <name>` | Start a new change by delegating exploration + proposal to sub-agents. |
-| `/sdd-continue` | Run the next dependency-ready phase via sub-agent(s). |
-| `/sdd-ff <name>` | Fast-forward planning with sub-agents (proposal → specs → design → tasks). |
+| `/sdd-new <name>` | Start a new change by delegating exploration + proposal, then surface the derived proposal note and State `2.5` issue draft. |
+| `/sdd-continue` | Run the next dependency-ready canonical phase while surfacing any pending derived checkpoints. |
+| `/sdd-ff <name>` | Fast-forward planning with sub-agents and return the planning-doc bundle for proposal, State `2.5`, spec, design, and tasks. |
 | `/sdd-apply` | Implement tasks in batches. Checks off items as it goes. |
-| `/sdd-verify` | Validate implementation against specs. Reports CRITICAL / WARNING / SUGGESTION. |
-| `/sdd-archive` | Close a change and persist final state in the active artifact store. |
+| `/sdd-verify` | Validate implementation against specs and prepare the derived State `8` PR output before archive. |
+| `/sdd-archive` | Close a change, persist final state, and emit the State `10` backlog note after archive completion. |
 | `/skill-registry` | Create or update the skill registry for the current project. |
+
+## Overlay Workflow States
+
+The canonical SDD DAG does not change:
+
+```text
+proposal -> spec + design -> tasks -> apply -> verify -> archive
+```
+
+This fork can also expose user-visible overlay checkpoints:
+
+```text
+State 0 Bootstrap
+State 1 Explore
+State 2 Propose
+State 2.5 GitHub Issue Draft
+State 3 Spec
+State 4 Design
+State 5 Tasks
+State 6 Apply
+State 7 Verify
+State 8 Pull Request Draft / Open PR
+State 9 Complete / Archive
+State 10 Medium Backlog Note
+```
+
+Phase 1 keeps those extra outputs text-only:
+
+- `State 2.5`, `State 8`, and `State 10` are derived checkpoints, not new dependency roots
+- proposal/spec/design/tasks still own the planning artifacts
+- verify owns the PR draft input, and archive owns completion plus the backlog-note handoff
+- the orchestrator stays thin: it tracks state, delegates work, and presents paste-ready outputs
 
 ## Supported Tools
 

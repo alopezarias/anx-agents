@@ -4,7 +4,7 @@ Reference documentation for the SDD phase sub-agents and skill system. For quick
 
 ## SDD Phase Sub-Agents
 
-Each sub-agent is a SKILL.md file — pure Markdown instructions that any AI assistant can follow. The orchestrator resolves skill paths from the [skill registry](#skill-registry) and passes them directly in each sub-agent's launch prompt — sub-agents receive ready-to-use paths, not a search task.
+Each sub-agent is a SKILL.md file — pure Markdown instructions that any AI assistant can follow. The orchestrator resolves skill paths from the [skill registry](#skill-registry) and passes them directly in each sub-agent's launch prompt. In fresh-context recovery flows, a sub-agent may still perform the standard Engram-first skill-registry check before continuing.
 
 | Sub-Agent | Skill File | What It Does |
 |-----------|-----------|-------------|
@@ -19,6 +19,39 @@ Each sub-agent is a SKILL.md file — pure Markdown instructions that any AI ass
 | **Archiver** | `sdd-archive/SKILL.md` | Merges delta specs into main specs, moves to archive |
 | **Skill Registry** | `skill-registry/SKILL.md` | Scans user skills + project conventions, writes `.atl/skill-registry.md` |
 
+## Overlay Checkpoints
+
+The SDD dependency graph stays canonical:
+
+```text
+proposal -> spec + design -> tasks -> apply -> verify -> archive
+```
+
+This repo can also expose user-visible workflow states beside that graph:
+
+```text
+State 0 Bootstrap
+State 1 Explore
+State 2 Propose
+State 2.5 GitHub Issue Draft
+State 3 Spec
+State 4 Design
+State 5 Tasks
+State 6 Apply
+State 7 Verify
+State 8 Pull Request Draft / Open PR
+State 9 Complete / Archive
+State 10 Medium Backlog Note
+```
+
+These are overlay checkpoints, not new canonical roots.
+
+- `State 2.5` is a derived issue-draft checkpoint produced from the canonical proposal output
+- `State 8` is a derived PR-output checkpoint produced from the canonical verify output
+- `State 9` means canonical archive completion is done
+- `State 10` is a derived post-archive backlog note
+- Phase 1 keeps every documentation-layer output as paste-ready text; no live Notion, GitHub, or Medium integration happens here
+
 ### Sub-Agent Result Contract
 
 Each sub-agent must return a structured envelope with these fields:
@@ -31,6 +64,8 @@ Each sub-agent must return a structured envelope with these fields:
 | `artifacts` | List of artifact keys/paths written |
 | `next_recommended` | The next SDD phase to run, or "none" |
 | `risks` | Risks discovered, or "None" |
+
+When a phase also emits a derived documentation output, return it inline in `detailed_report` or include it in the narrative summary. Do not treat those outputs as separate canonical artifacts unless a persistence contract explicitly adds that behavior later.
 
 Example:
 
@@ -48,7 +83,7 @@ Example:
 
 Sub-agents start with a **fresh context** — they don't know what user skills exist (React, TDD, Playwright, etc.). The orchestrator controls context access.
 
-Each sub-agent receives the **pre-resolved paths** directly in its launch prompt — no registry search needed. Sub-agents do NOT search for the registry themselves.
+Each sub-agent receives the **pre-resolved paths** directly in its launch prompt whenever the orchestrator already has them. In fresh-context recovery flows, the sub-agent may still run the standard Engram-first registry lookup so it can recover the same conventions safely.
 
 Sub-agents are also instructed to save discoveries, decisions, and bug fixes to engram automatically (non-SDD sub-agents) or via the mandatory persist step (SDD phases).
 
@@ -82,7 +117,7 @@ Sub-agents start with a **fresh context** — they don't know what user skills e
 4. The **orchestrator** reads the registry once per session and resolves the relevant skill paths
 5. Each sub-agent receives the **pre-resolved paths** directly in its launch prompt — no registry search needed
 
-**Orchestrator reads the registry. Sub-agents receive paths. Sub-agents do NOT search for the registry.**
+**Orchestrator reads the registry first. Sub-agents may still be instructed to check Engram first and `.atl/skill-registry.md` as fallback so they can recover the same conventions inside a fresh context.**
 
 **Orchestrator read priority:** Engram first (fast, survives compaction) → `.atl/skill-registry.md` as fallback.
 

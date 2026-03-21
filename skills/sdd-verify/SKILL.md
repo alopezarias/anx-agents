@@ -203,6 +203,72 @@ FOR EACH REQUIREMENT in specs/:
 
 A spec scenario is only considered COMPLIANT when there is a test that passed proving the behavior at runtime. Code existing in the codebase is NOT sufficient evidence.
 
+### Step 6.5: Prepare Documentation-Layer Output
+
+After the canonical verification report is complete, also prepare the derived closure output for the immediate post-verify checkpoint.
+
+- Emit it only after verify is complete. If verification did not complete, do NOT claim `State 8` exists.
+- Treat it as `State 8 Pull Request Draft / Open PR`, the derived checkpoint between canonical `verify` and canonical `archive`.
+- Keep it Phase 1 text-only. Do NOT run `gh`, open a live PR, or treat the draft as the source of truth.
+- Derive it from the verification findings and align the structure with `skills/branch-pr/SKILL.md` plus `.github/PULL_REQUEST_TEMPLATE.md`.
+- Call out that canonical truth remains the verify report; this output is a paste-ready downstream draft.
+
+Use this shape:
+
+```markdown
+## State 8 PR Output
+
+**Change**: {change-name}
+**Checkpoint**: State 8 Pull Request Draft / Open PR
+**Source Artifact**: `sdd/{change-name}/verify-report` | `openspec/changes/{change-name}/verify-report.md`
+**Derived Output**: Phase 1 paste-ready PR draft
+
+### Linked Issue
+Closes #{issue-number-or-TBD}
+
+### PR Type
+- [ ] `type:bug` - Bug fix
+- [ ] `type:feature` - New feature
+- [ ] `type:docs` - Documentation only
+- [ ] `type:refactor` - Code refactoring
+- [ ] `type:chore` - Maintenance/tooling
+- [ ] `type:breaking-change` - Breaking change
+
+### Summary
+- {what changed}
+- {implementation direction or rationale}
+- {validation outcome or reviewer takeaway}
+
+### Issues Found
+- {problem discovered during verify}
+
+### How The Issue Was Addressed
+- {fix already applied, mitigation chosen, or why it remains open}
+
+### Implementation Direction / Rationale
+- {why this approach was chosen}
+
+### Changes
+| File | Change |
+|------|--------|
+| `path/to/file` | {what changed and why it matters} |
+
+### Validation
+- [ ] Scripts run without errors: `{command or N/A}`
+- [ ] Manually tested the affected functionality
+- [ ] Skills load correctly in target agent
+- Evidence: {tests/build/typecheck/verification summary}
+
+### Remaining Risks
+- {known warning, follow-up, or "None"}
+
+### Provenance
+- Derived after canonical `verify` and before canonical `archive`
+- Canonical source of truth remains the verification report
+```
+
+`State 9 Complete / Archive` MUST remain pending until this derived `State 8` output has been prepared.
+
 ### Step 7: Persist Verification Report
 
 Persist the report according to the resolved `artifact_store.mode`, following the conventions in `skills/_shared/`:
@@ -297,6 +363,12 @@ Return to the orchestrator the same content you wrote to `verify-report.md`:
 {PASS / PASS WITH WARNINGS / FAIL}
 
 {One-line summary of overall status}
+
+---
+
+### Derived Outputs
+
+- **State 8 PR Output**: paste-ready PR draft for the post-verify checkpoint, derived from the canonical verification report and aligned to `skills/branch-pr/SKILL.md` plus `.github/PULL_REQUEST_TEMPLATE.md`
 ```
 
 ## Rules
@@ -310,6 +382,8 @@ Return to the orchestrator the same content you wrote to `verify-report.md`:
 - WARNINGS = should fix but won't block
 - SUGGESTIONS = improvements, not blockers
 - DO NOT fix any issues — only report them. The orchestrator decides what to do.
+- Documentation-layer outputs are derived checkpoint text for Phase 1. Return the State `8` PR output inline; do NOT open a live PR or persist it as a separate canonical artifact unless a future contract explicitly requires it.
+- `State 8` is valid only after canonical `verify` completes, and canonical `archive` MUST NOT be treated as complete before the derived PR output exists.
 - In `openspec` mode, ALWAYS save the report to `openspec/changes/{change-name}/verify-report.md` — this persists the verification for sdd-archive and the audit trail
 - Apply any `rules.verify` from `openspec/config.yaml`
 - Return a structured envelope with: `status`, `executive_summary`, `detailed_report` (optional), `artifacts`, `next_recommended`, and `risks` (read `skills/_shared/sdd-phase-common.md` for the full envelope spec)

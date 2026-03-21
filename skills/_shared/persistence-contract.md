@@ -35,7 +35,14 @@ When falling back to `none`, recommend the user enable `engram` or `openspec` fo
 
 ## State Persistence (Orchestrator)
 
-The orchestrator persists DAG state after each phase transition. This enables SDD recovery after context compaction.
+The orchestrator persists workflow state after each phase transition. This enables SDD recovery after context compaction without changing the canonical SDD DAG.
+
+State MUST track canonical phases separately from overlay checkpoints:
+
+- `canonical_phase` remains the source of truth for the SDD DAG: `proposal -> spec + design -> tasks -> apply -> verify -> archive`
+- `workflow_state` is the visible ordered state label shown to users: `0, 1, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10`
+- `derived_checkpoints` records non-canonical overlay progress for checkpoint states `2.5`, `8`, `9`, and `10`
+- Documentation outputs are derived artifacts/checkpoints, not new dependency roots
 
 | Mode | Persist State | Recover State |
 |------|--------------|---------------|
@@ -44,6 +51,38 @@ The orchestrator persists DAG state after each phase transition. This enables SD
 | `hybrid` | Both: `mem_save` AND write `state.yaml` | Engram first; filesystem fallback |
 | `none` | Not possible — state lives only in context | Not possible — warn user |
 
+Recommended state shape:
+
+```yaml
+change: {change-name}
+canonical_phase: proposal|spec|design|tasks|apply|verify|archive
+workflow_state: 0|1|2|2.5|3|4|5|6|7|8|9|10
+artifact_store: engram|openspec|hybrid|none
+artifacts:
+  proposal: true|false
+  spec: true|false
+  design: true|false
+  tasks: true|false
+  apply-progress: true|false
+  verify-report: true|false
+  archive-report: true|false
+derived_checkpoints:
+  state_2_5_issue_draft: pending|done
+  state_8_pr_output: pending|done
+  state_9_archive_complete: pending|done
+  state_10_medium_note: pending|done
+last_completed_phase: proposal|spec|design|tasks|apply|verify|archive
+next_recommended_phase: explore|proposal|spec|design|tasks|apply|verify|archive|none
+last_updated: {ISO date}
+```
+
+Checkpoint ordering rules:
+
+1. `State 2.5` is only valid after the canonical `proposal` phase is complete.
+2. `State 8` is only valid after the canonical `verify` phase is complete.
+3. `State 9` means the canonical `archive` phase is complete.
+4. `State 10` is only valid after `State 9` is done.
+
 ## Common Rules
 
 - If mode is `none`, do NOT create or modify any project files. Return results inline only.
@@ -51,6 +90,7 @@ The orchestrator persists DAG state after each phase transition. This enables SD
 - If mode is `openspec`, write files ONLY to the paths defined in `openspec-convention.md`.
 - If mode is `hybrid`, persist to BOTH Engram AND filesystem. Follow both `engram-convention.md` and `openspec-convention.md` for each artifact.
 - NEVER force `openspec/` creation unless the orchestrator explicitly passed `openspec` or `hybrid` mode.
+- Orchestrators and skills MUST NOT treat derived checkpoints as replacements for canonical SDD phases.
 - If you are unsure which mode to use, default to `none`.
 
 ## Sub-Agent Context Rules

@@ -156,6 +156,41 @@ The system {MUST/SHALL/SHOULD} {behavior}.
 - THEN {outcome}
 ```
 
+### Step 4.5: Prepare Documentation-Layer Output
+
+After writing the canonical spec artifact, also prepare a derived Phase 1 text output for the post-spec checkpoint.
+
+- Return it inline as paste-ready text only. Do NOT persist it as a separate canonical artifact.
+- Mark it clearly as derived documentation output, not a replacement for the spec.
+- Tie it to `State 3 Spec` and the canonical spec artifact.
+
+Use this shape:
+
+```markdown
+## Spec Note
+
+**Change**: {change-name}
+**Checkpoint**: State 3 Spec
+**Source Artifact**: `sdd/{change-name}/spec` | `openspec/changes/{change-name}/specs/.../spec.md`
+**Derived Output**: Phase 1 paste-ready Notion note
+
+### Objective
+{1-2 sentence summary of the behavior being defined}
+
+### Key Requirements
+- {requirement or scenario cluster}
+
+### Constraints
+- {known constraint, assumption, or boundary}
+
+### Provenance
+- Derived from the canonical spec artifact
+- Canonical source of truth remains the spec
+
+### Next Step
+`sdd-design` or `sdd-tasks`, depending on workflow readiness
+```
+
 ### Step 5: Persist Artifact
 
 **This step is MANDATORY — do NOT skip it.**
@@ -196,6 +231,9 @@ Return to the orchestrator:
 - Edge cases: {covered/missing}
 - Error states: {covered/missing}
 
+### Derived Outputs
+- **Spec Note**: paste-ready Notion note for `State 3`, derived from the canonical spec artifact
+
 ### Next Step
 Ready for design (sdd-design). If design already exists, ready for tasks (sdd-tasks).
 ```
@@ -212,6 +250,7 @@ Ready for design (sdd-design). If design already exists, ready for tasks (sdd-ta
 - DO NOT include implementation details in specs — specs describe WHAT, not HOW
 - Apply any `rules.specs` from `openspec/config.yaml`
 - **Size budget**: Spec artifact MUST be under 650 words. Prefer requirement tables over narrative descriptions. Each scenario: 3-5 lines max.
+- Documentation-layer outputs are derived checkpoint text for Phase 1. Return them inline; do NOT persist them as separate canonical artifacts unless a future contract explicitly requires it.
 - Return a structured envelope with: `status`, `executive_summary`, `detailed_report` (optional), `artifacts`, `next_recommended`, and `risks` (read `skills/_shared/sdd-phase-common.md` for the full envelope spec)
 
 ## RFC 2119 Keywords Quick Reference

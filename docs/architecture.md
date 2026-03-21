@@ -164,10 +164,76 @@ graph TB
                (quality gate)
                        │
                        ▼
-                   archive
-              (merge specs,
-               close change)
+                    archive
+               (merge specs,
+                close change)
 ```
+
+This DAG remains canonical even when a project adds extra user-facing checkpoints. The orchestrator can surface more workflow states, but it must not reinterpret those states as new dependency roots.
+
+---
+
+## Overlay State Model
+
+The workflow can expose an ordered overlay of user-visible states without changing the thin orchestrator model or the canonical SDD DAG.
+
+Canonical phases stay unchanged:
+
+```text
+proposal -> spec + design -> tasks -> apply -> verify -> archive
+```
+
+Visible workflow states may include derived checkpoints between or after those phases:
+
+```text
+State 0 Bootstrap
+State 1 Explore
+State 2 Propose
+State 2.5 GitHub Issue Draft
+State 3 Spec
+State 4 Design
+State 5 Tasks
+State 6 Apply
+State 7 Verify
+State 8 Pull Request Draft / Open PR
+State 9 Complete / Archive
+State 10 Medium Backlog Note
+```
+
+The important boundary is that `State 2.5`, `State 8`, `State 9`, and `State 10` are overlay checkpoints tracked beside the DAG, not inside it:
+
+- `State 2.5` depends on canonical `proposal` completion and represents a derived issue-draft checkpoint
+- `State 8` depends on canonical `verify` completion and represents a derived PR-output checkpoint
+- `State 9` means canonical `archive` completion has happened
+- `State 10` depends on `State 9` and represents a derived post-archive backlog note
+
+Recommended orchestrator state shape:
+
+```yaml
+canonical_phase: proposal|spec|design|tasks|apply|verify|archive
+workflow_state: 0|1|2|2.5|3|4|5|6|7|8|9|10
+derived_checkpoints:
+  state_2_5_issue_draft: pending|done
+  state_8_pr_output: pending|done
+  state_9_archive_complete: pending|done
+  state_10_medium_note: pending|done
+```
+
+This lets the orchestrator stay thin:
+
+- it tracks state and prerequisites
+- it delegates artifact creation to phase sub-agents
+- it presents summaries and next steps
+- it does not become a heavy documentation engine
+
+Checkpoint ordering rules should be explicit:
+
+1. `State 2.5` can only appear after `State 2 Propose`
+2. `State 8` can only appear after `State 7 Verify`
+3. `State 9` represents archive completion
+4. `State 10` can only appear after `State 9`
+
+This overlay approach is useful when you want richer traceability or paste-ready outputs for tools like Notion, GitHub, or Medium while preserving the original SDD execution model.
 
 ---
 

@@ -127,6 +127,120 @@ Reference the recommended approach from exploration if available.}
 - [ ] {Measurable outcome}
 ```
 
+### Step 4.5: Prepare Documentation-Layer Outputs
+
+After writing the canonical proposal artifact, also prepare these derived Phase 1 text outputs:
+
+1. A post-proposal Notion note
+2. A paste-ready State `2.5` GitHub issue draft
+
+These outputs are derived from the proposal and MUST NOT replace it as the source of truth.
+
+#### Post-Proposal Notion Note
+
+Return a concise paste-ready note with this shape:
+
+```markdown
+## Proposal Note
+
+**Change**: {change-name}
+**Checkpoint**: State 2 Propose
+**Source Artifact**: `sdd/{change-name}/proposal` | `openspec/changes/{change-name}/proposal.md`
+
+### Objective
+{1-2 sentence summary of intent}
+
+### In Scope
+- {item}
+
+### Constraints / Risks
+- {item}
+
+### Next Step
+State `2.5` issue draft, then `sdd-spec` or `sdd-design`
+```
+
+#### State `2.5` Issue Draft
+
+Return a paste-ready GitHub issue draft aligned to `skills/issue-creation/SKILL.md`.
+
+- Default to the Feature Request structure unless the proposal is clearly a bug fix.
+- Keep it as structured text only in Phase 1. Do NOT create the live issue.
+- Mirror the issue-template sections and required labels/checklist expectations from `skills/issue-creation/SKILL.md`.
+
+Feature request shape:
+
+```markdown
+## State 2.5 Issue Draft
+
+**Checkpoint**: State 2.5 GitHub Issue Draft
+**Source Artifact**: proposal
+**Suggested Template**: feature_request.yml
+**Expected Labels**: `enhancement`, `status:needs-review`
+**Suggested Title**: feat(scope): {short description}
+
+### Pre-flight Checks
+- [x] I have searched existing issues and this is not a duplicate
+- [x] I understand this issue needs `status:approved` before a PR can be opened
+
+### Problem Description
+{problem from proposal intent/scope}
+
+### Proposed Solution
+{solution from proposal approach}
+
+### Affected Area
+{Scripts | Skills | Examples | Documentation | CI/Workflows | Other}
+
+### Alternatives Considered
+{optional}
+
+### Additional Context
+- Derived from proposal for `{change-name}`
+- Canonical source remains the proposal artifact
+```
+
+Bug-report shape when applicable:
+
+```markdown
+## State 2.5 Issue Draft
+
+**Checkpoint**: State 2.5 GitHub Issue Draft
+**Source Artifact**: proposal
+**Suggested Template**: bug_report.yml
+**Expected Labels**: `bug`, `status:needs-review`
+**Suggested Title**: fix(scope): {short description}
+
+### Pre-flight Checks
+- [x] I have searched existing issues and this is not a duplicate
+- [x] I understand this issue needs `status:approved` before a PR can be opened
+
+### Bug Description
+{problem from proposal intent/scope}
+
+### Steps to Reproduce
+1. {if known}
+
+### Expected Behavior
+{expected result}
+
+### Actual Behavior
+{current result}
+
+### Operating System
+{if known}
+
+### Agent / Client
+{if known}
+
+### Shell
+{if known}
+
+### Additional Context
+- Derived from proposal for `{change-name}`
+- Canonical source remains the proposal artifact
+```
+
 ### Step 5: Persist Artifact
 
 **This step is MANDATORY — do NOT skip it.**
@@ -164,8 +278,12 @@ Return to the orchestrator:
 - **Approach**: {one-line approach}
 - **Risk Level**: {Low/Medium/High}
 
+### Derived Outputs
+- **Proposal Note**: paste-ready Notion note for State `2`
+- **State 2.5 Issue Draft**: paste-ready GitHub issue draft aligned to `skills/issue-creation/SKILL.md`
+
 ### Next Step
-Ready for specs (sdd-spec) or design (sdd-design).
+State `2.5` issue draft prepared. Ready for specs (`sdd-spec`) or design (`sdd-design`).
 ```
 
 ## Rules
@@ -178,4 +296,5 @@ Ready for specs (sdd-spec) or design (sdd-design).
 - Use concrete file paths in "Affected Areas" when possible
 - Apply any `rules.proposal` from `openspec/config.yaml`
 - **Size budget**: Proposal artifact MUST be under 400 words. Use bullet points and tables over prose. Headers organize, not explain.
+- Documentation-layer outputs are derived checkpoint text for Phase 1. Return them inline; do NOT persist them as separate canonical artifacts unless a future contract explicitly requires it.
 - Return a structured envelope with: `status`, `executive_summary`, `detailed_report` (optional), `artifacts`, `next_recommended`, and `risks` (read `skills/_shared/sdd-phase-common.md` for the full envelope spec)

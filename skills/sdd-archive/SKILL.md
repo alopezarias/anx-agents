@@ -127,6 +127,11 @@ Use today's date in ISO format (e.g., `2026-02-16`).
 
 **IF mode is `engram`:** Confirm all artifact observation IDs are recorded in the archive report.
 
+State semantics for the documentation-layer closure checkpoints:
+
+- `State 9 Complete / Archive` means the canonical archive work is complete.
+- `State 10 Medium Backlog Note` is a derived post-archive checkpoint and MUST stay pending until the canonical archive work is done.
+
 **IF mode is `none`:** Skip verification — no persisted artifacts.
 
 ### Step 5: Persist Archive Report
@@ -147,6 +152,61 @@ mem_save(
 If mode is `openspec` or `hybrid`: the file was already written in Step 3.
 
 If mode is `hybrid`: also call `mem_save` as above (write to BOTH backends).
+
+### Step 5.5: Prepare Documentation-Layer Output
+
+Only after the canonical archive work is complete, prepare the derived closure output for `State 10`.
+
+- Emit the Medium backlog note only after `State 9 Complete / Archive` is done. Do NOT emit it earlier from propose/spec/design/tasks/apply/verify context alone.
+- Keep it Phase 1 text-only. Do NOT publish to Medium or call external APIs.
+- Derive it from the archive report, the current session summary, and relevant Engram memory.
+- Treat the note as backlog material for future publication, not as a canonical artifact or an already-published article.
+
+When mode is `engram` or `hybrid`, gather memory context after the archive report is finalized:
+
+1. `mem_context(project: "{project}")` to pull recent session context
+2. `mem_search(query: "{change-name}", project: "{project}")` for additional relevant observations if needed
+3. `mem_get_observation(id: {id})` for any memory you cite beyond previews
+
+Use this shape:
+
+```markdown
+## State 10 Medium Backlog Note
+
+**Change**: {change-name}
+**Checkpoint**: State 10 Medium Backlog Note
+**Source Artifact**: `sdd/{change-name}/archive-report` | `openspec/changes/archive/{YYYY-MM-DD}-{change-name}/`
+**Derived Output**: Phase 1 post-archive backlog note
+
+### Working Title
+{clear article/backlog title}
+
+### Why This Change Mattered
+{problem, user need, or workflow gap addressed}
+
+### What Was Delivered
+- {archived outcome 1}
+- {archived outcome 2}
+
+### Problems Found Along The Way
+- {verification or implementation issue worth capturing}
+
+### How The Issue Was Addressed
+- {resolution, mitigation, or reason it remains follow-up work}
+
+### Key Decisions / Rationale
+- {why the final direction was chosen}
+
+### Validation / Evidence
+- {verification and archive evidence drawn from the archive report}
+
+### Remaining Follow-Ups Or Risks
+- {future topic, open question, or "None"}
+
+### Provenance
+- Derived after canonical archive completion using the archive report, session summary, and relevant Engram memory
+- Backlog material only; canonical source of truth remains the archive report and upstream SDD artifacts
+```
 
 ### Step 6: Return Summary
 
@@ -176,6 +236,9 @@ The following specs now reflect the new behavior:
 ### SDD Cycle Complete
 The change has been fully planned, implemented, verified, and archived.
 Ready for the next change.
+
+### Derived Outputs
+- **State 10 Medium Backlog Note**: paste-ready post-archive backlog note derived from the archive report, session summary, and relevant Engram memory
 ```
 
 ## Rules
@@ -187,5 +250,7 @@ Ready for the next change.
 - If the merge would be destructive (removing large sections), WARN the orchestrator and ask for confirmation
 - The archive is an AUDIT TRAIL — never delete or modify archived changes
 - If `openspec/changes/archive/` doesn't exist, create it
+- Documentation-layer outputs are derived checkpoint text for Phase 1. Return the State `10` Medium backlog note inline; do NOT publish it or persist it as a separate canonical artifact unless a future contract explicitly requires it.
+- `State 10` is valid only after canonical `archive` completes. The Medium backlog note MUST be derived from the finalized archive context plus session-summary and Engram-memory context, not emitted early.
 - Apply any `rules.archive` from `openspec/config.yaml`
 - Return a structured envelope with: `status`, `executive_summary`, `detailed_report` (optional), `artifacts`, `next_recommended`, and `risks` (read `skills/_shared/sdd-phase-common.md` for the full envelope spec)

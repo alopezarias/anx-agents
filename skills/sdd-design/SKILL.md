@@ -152,6 +152,41 @@ If not applicable, state "No migration required."}
 - [ ] {Any decision that needs team input}
 ```
 
+### Step 3.5: Prepare Documentation-Layer Output
+
+After writing the canonical design artifact, also prepare a derived Phase 1 text output for the post-design checkpoint.
+
+- Return it inline as paste-ready text only. Do NOT persist it as a separate canonical artifact.
+- Mark it clearly as derived documentation output, not a replacement for the design.
+- Tie it to `State 4 Design` and the canonical design artifact.
+
+Use this shape:
+
+```markdown
+## Design Note
+
+**Change**: {change-name}
+**Checkpoint**: State 4 Design
+**Source Artifact**: `sdd/{change-name}/design` | `openspec/changes/{change-name}/design.md`
+**Derived Output**: Phase 1 paste-ready Notion note
+
+### Technical Approach
+{1-2 sentence implementation approach summary}
+
+### Key Decisions
+- {decision with short rationale}
+
+### Risks / Constraints
+- {risk, tradeoff, or constraint}
+
+### Provenance
+- Derived from the canonical design artifact
+- Canonical source of truth remains the design
+
+### Next Step
+`sdd-tasks`
+```
+
 ### Step 4: Persist Artifact
 
 **This step is MANDATORY — do NOT skip it.**
@@ -189,6 +224,9 @@ Return to the orchestrator:
 - **Files Affected**: {N new, M modified, K deleted}
 - **Testing Strategy**: {unit/integration/e2e coverage planned}
 
+### Derived Outputs
+- **Design Note**: paste-ready Notion note for `State 4`, derived from the canonical design artifact
+
 ### Open Questions
 {List any unresolved questions, or "None"}
 
@@ -207,4 +245,5 @@ Ready for tasks (sdd-tasks).
 - Apply any `rules.design` from `openspec/config.yaml`
 - If you have open questions that BLOCK the design, say so clearly — don't guess
 - **Size budget**: Design artifact MUST be under 800 words. Architecture decisions as tables (option | tradeoff | decision). Code snippets only for non-obvious patterns.
+- Documentation-layer outputs are derived checkpoint text for Phase 1. Return them inline; do NOT persist them as separate canonical artifacts unless a future contract explicitly requires it.
 - Return a structured envelope with: `status`, `executive_summary`, `detailed_report` (optional), `artifacts`, `next_recommended`, and `risks` (read `skills/_shared/sdd-phase-common.md` for the full envelope spec)

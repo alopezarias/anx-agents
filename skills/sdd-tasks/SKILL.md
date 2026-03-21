@@ -153,6 +153,43 @@ Phase 5: Cleanup (if needed)
   └─ Documentation, remove dead code, polish
 ```
 
+### Step 3.5: Prepare Documentation-Layer Output
+
+After writing the canonical tasks artifact, also prepare a derived Phase 1 text output for the post-tasks checkpoint.
+
+- Return it inline as paste-ready text only. Do NOT persist it as a separate canonical artifact.
+- Mark it clearly as derived documentation output, not a replacement for the tasks artifact.
+- Tie it to `State 5 Tasks` and the canonical tasks artifact.
+- Group tasks under the exact kanban buckets `todo`, `in_progress`, and `done`.
+- Keep empty buckets explicit and preserve traceability back to numbered canonical tasks.
+
+Use this shape:
+
+```markdown
+## Task Board Note
+
+**Change**: {change-name}
+**Checkpoint**: State 5 Tasks
+**Source Artifact**: `sdd/{change-name}/tasks` | `openspec/changes/{change-name}/tasks.md`
+**Derived Output**: Phase 1 paste-ready Notion task board summary
+
+### todo
+- `1.1` {task text}
+
+### in_progress
+- None yet
+
+### done
+- None yet
+
+### Provenance
+- Derived from the canonical tasks artifact
+- Canonical source of truth remains the numbered tasks list
+
+### Next Step
+`sdd-apply`
+```
+
 ### Step 4: Persist Artifact
 
 **This step is MANDATORY — do NOT skip it.**
@@ -192,6 +229,9 @@ Return to the orchestrator:
 | Phase 3 | {N} | {Phase name} |
 | Total | {N} | |
 
+### Derived Outputs
+- **Task Board Note**: paste-ready Notion kanban summary for `State 5`, grouped under `todo`, `in_progress`, and `done`
+
 ### Implementation Order
 {Brief description of the recommended order and why}
 
@@ -210,4 +250,6 @@ Ready for implementation (sdd-apply).
 - Apply any `rules.tasks` from `openspec/config.yaml`
 - If the project uses TDD, integrate test-first tasks: RED task (write failing test) → GREEN task (make it pass) → REFACTOR task (clean up)
 - **Size budget**: Tasks artifact MUST be under 530 words. Each task: 1-2 lines max. Use checklist format, not paragraphs.
+- Documentation-layer outputs are derived checkpoint text for Phase 1. Return them inline; do NOT persist them as separate canonical artifacts unless a future contract explicitly requires it.
+- The kanban-style derived output MUST always include explicit `todo`, `in_progress`, and `done` buckets, even when some are empty.
 - Return a structured envelope with: `status`, `executive_summary`, `detailed_report` (optional), `artifacts`, `next_recommended`, and `risks` (read `skills/_shared/sdd-phase-common.md` for the full envelope spec)

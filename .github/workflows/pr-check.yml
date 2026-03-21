@@ -132,3 +132,11 @@ jobs:
           else
             echo "No shell scripts found to check"
           fi
+
+  documentation-layer-contract:
+    name: Documentation Layer Contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run documentation-layer contract check
+        run: python3 scripts/check_documentation_layer_contract.py
