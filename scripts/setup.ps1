@@ -54,6 +54,9 @@ $MarkerEnd = '<!-- END:agent-teams-lite -->'
 $GaiMarkerBegin = '<!-- gentle-ai:sdd-orchestrator -->'
 $GaiMarkerEnd = '<!-- /gentle-ai:sdd-orchestrator -->'
 
+$OpenCodePrimaryAgent = 'sdd-anx'
+$OpenCodeLegacyPrimaryAgent = 'sdd-orchestrator'
+
 # Content headings that indicate orchestrator is already present
 $OrchestratorHeadings = @(
     '## Agent Teams Orchestrator',
@@ -289,7 +292,7 @@ function Set-OpenCode {
 
             if ($script:OpenCodeMode -eq 'multi' -and $content -match '(?m)^subtask:') {
                 # Multi mode: subtask commands point to their dedicated subagent
-                $modified = $content -replace '(?m)^agent: sdd-orchestrator', "agent: $cmdName"
+                $modified = $content -replace "(?m)^agent: $OpenCodePrimaryAgent", "agent: $cmdName"
                 Set-Content -Path (Join-Path $commandsTarget $_.Name) -Value $modified -NoNewline
             } else {
                 Copy-Item -Path $_.FullName -Destination (Join-Path $commandsTarget $_.Name) -Force
@@ -333,8 +336,21 @@ function Set-OpenCode {
                         $existing.agent | Add-Member -NotePropertyName $prop.Name -NotePropertyValue $prop.Value -Force
                     }
 
-                    # 4. Restore user model choices
+                    # 4. Restore user model choices, migrating the legacy orchestrator key.
+                    if ($existing.agent.PSObject.Properties[$OpenCodePrimaryAgent]) {
+                        if ($savedModels.ContainsKey($OpenCodePrimaryAgent)) {
+                            $existing.agent.$OpenCodePrimaryAgent | Add-Member -NotePropertyName 'model' -NotePropertyValue $savedModels[$OpenCodePrimaryAgent] -Force
+                        }
+                        elseif ($savedModels.ContainsKey($OpenCodeLegacyPrimaryAgent)) {
+                            $existing.agent.$OpenCodePrimaryAgent | Add-Member -NotePropertyName 'model' -NotePropertyValue $savedModels[$OpenCodeLegacyPrimaryAgent] -Force
+                        }
+                    }
+
                     foreach ($name in $savedModels.Keys) {
+                        if ($name -in @($OpenCodePrimaryAgent, $OpenCodeLegacyPrimaryAgent)) {
+                            continue
+                        }
+
                         if ($existing.agent.PSObject.Properties[$name]) {
                             $existing.agent.$name | Add-Member -NotePropertyName 'model' -NotePropertyValue $savedModels[$name] -Force
                         }

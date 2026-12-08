@@ -72,7 +72,7 @@ The example is intentionally lean to avoid token bloat in always-loaded system p
 
 > **Automatic:** `./scripts/setup.sh --agent opencode` handles all steps below.
 
-Both configs include the full 10-agent setup: `sdd-orchestrator` + 9 phase sub-agents, with `delegate` tool support for async background delegation. The only difference is their intended use:
+Both configs include the full 10-agent setup: `sdd-anx` + 9 phase sub-agents, with `delegate` tool support for async background delegation. The only difference is their intended use:
 
 | | `opencode.single.json` | `opencode.multi.json` |
 |---|---|---|
@@ -94,7 +94,7 @@ To assign different models per phase, edit `~/.config/opencode/opencode.json` an
 ```json
 {
   "agent": {
-    "sdd-orchestrator": { "mode": "primary", "model": "anthropic/claude-sonnet-4-6" },
+    "sdd-anx":          { "mode": "primary", "model": "anthropic/claude-sonnet-4-6" },
     "sdd-explore":      { "mode": "subagent", "model": "google/gemini-2.5-flash" },
     "sdd-spec":         { "mode": "subagent", "model": "anthropic/claude-opus-4-6" },
     "sdd-design":       { "mode": "subagent", "model": "anthropic/claude-opus-4-6" },
@@ -108,7 +108,7 @@ The format is `"provider/model-id"` — check your available models at `~/.cache
 
 Both modes install the `background-agents` plugin (`examples/opencode/plugins/background-agents.ts`), which enables async sub-agent delegation. Use `delegate` to run sub-agents in the background (non-blocking) while the orchestrator continues other work; use `task` to block until the sub-agent completes.
 
-The setup script preserves your model choices across updates — re-running `setup.sh` will update agent prompts and tools but keep any `model` fields you configured.
+The setup script preserves your model choices across updates — re-running `setup.sh` will update agent prompts and tools but keep any `model` fields you configured. Existing OpenCode configs that still use `sdd-orchestrator` are migrated to `sdd-anx` during setup.
 
 <details>
 <summary>Manual installation</summary>
@@ -126,13 +126,13 @@ Merge the `agent` block from the config template into your existing config:
 - Single mode: [`examples/opencode/opencode.single.json`](examples/opencode/opencode.single.json)
 - Multi mode: [`examples/opencode/opencode.multi.json`](examples/opencode/opencode.multi.json)
 
-For multi mode, also update the `agent:` field in each subtask command (`sdd-init.md`, `sdd-explore.md`, `sdd-apply.md`, `sdd-verify.md`, `sdd-archive.md`) to point to the corresponding subagent name instead of `sdd-orchestrator`.
+For multi mode, also update the `agent:` field in each subtask command (`sdd-init.md`, `sdd-explore.md`, `sdd-apply.md`, `sdd-verify.md`, `sdd-archive.md`) to point to the corresponding subagent name instead of `sdd-anx`.
 
 </details>
 
 **How to use in OpenCode:**
 - Start OpenCode in your project: `opencode .`
-- Use the agent picker (Tab) and choose `sdd-orchestrator`
+- Use the agent picker (Tab) and choose `sdd-anx`
 - Run SDD commands: `/sdd-init`, `/sdd-new <name>`, `/sdd-apply`, etc.
 - Switch back to your normal agent (Tab) for day-to-day coding
 

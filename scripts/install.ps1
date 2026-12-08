@@ -258,10 +258,10 @@ function Install-ForAgent {
             Install-OpenCodeCommands
             Write-Host ''
             Write-Host ([char]0x2554 + ([string][char]0x2550 * 62) + [char]0x2557) -ForegroundColor Yellow
-            Write-Host ([char]0x2551 + '  ACTION REQUIRED: Add the sdd-orchestrator agent config     ' + [char]0x2551) -ForegroundColor Yellow
+            Write-Host ([char]0x2551 + '  ACTION REQUIRED: Add the sdd-anx agent config              ' + [char]0x2551) -ForegroundColor Yellow
             Write-Host ([char]0x2551 + '                                                              ' + [char]0x2551) -ForegroundColor Yellow
             Write-Host ([char]0x2551 + '  Copy the agent block from:                                  ' + [char]0x2551) -ForegroundColor Yellow
-            Write-Host ([char]0x2551 + '    examples\opencode\opencode.json                           ' + [char]0x2551) -ForegroundColor Yellow
+            Write-Host ([char]0x2551 + '    examples\opencode\opencode.{single,multi}.json            ' + [char]0x2551) -ForegroundColor Yellow
             Write-Host ([char]0x2551 + '  Into your:                                                  ' + [char]0x2551) -ForegroundColor Yellow
             Write-Host ([char]0x2551 + "    $env:USERPROFILE\.config\opencode\opencode.json            " + [char]0x2551) -ForegroundColor Yellow
             Write-Host ([char]0x2551 + '                                                              ' + [char]0x2551) -ForegroundColor Yellow
@@ -308,7 +308,7 @@ function Install-ForAgent {
             Write-Host '[REQUIRED] ' -ForegroundColor Yellow -NoNewline
             Write-Host 'Add orchestrator agent to ' -NoNewline
             Write-Host "$env:USERPROFILE\.config\opencode\opencode.json" -ForegroundColor White
-            Write-Host '     See: examples\opencode\opencode.json — without this, /sdd-* commands will not work' -ForegroundColor Yellow
+            Write-Host '     See: examples\opencode\opencode.{single,multi}.json — without this, /sdd-* commands will not work' -ForegroundColor Yellow
             Write-Host '  3. Add orchestrator to ' -NoNewline
             Write-Host '~\.gemini\GEMINI.md' -ForegroundColor White
             Write-Host '  4. Add orchestrator to ' -NoNewline

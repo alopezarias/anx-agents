@@ -26,6 +26,9 @@ MARKER_END="<!-- END:agent-teams-lite -->"
 GAI_MARKER_BEGIN="<!-- gentle-ai:sdd-orchestrator -->"
 GAI_MARKER_END="<!-- /gentle-ai:sdd-orchestrator -->"
 
+OPENCODE_ORCHESTRATOR_AGENT="sdd-anx"
+OPENCODE_LEGACY_ORCHESTRATOR_AGENT="sdd-orchestrator"
+
 # Content headings that indicate orchestrator is already present
 ORCHESTRATOR_HEADINGS=(
     "## Agent Teams Orchestrator"
@@ -341,7 +344,7 @@ setup_opencode() {
 
             if [[ "$OPENCODE_MODE" == "multi" ]] && grep -q "^subtask:" "$cmd_file"; then
                 # Multi mode: subtask commands point to their dedicated subagent
-                sed "s/^agent: sdd-orchestrator/agent: $cmd_name/" "$cmd_file" > "$commands_target/$(basename "$cmd_file")"
+                sed "s/^agent: $OPENCODE_ORCHESTRATOR_AGENT/agent: $cmd_name/" "$cmd_file" > "$commands_target/$(basename "$cmd_file")"
             else
                 cp "$cmd_file" "$commands_target/"
             fi
@@ -362,7 +365,10 @@ setup_opencode() {
             # 3. Add new agent definitions, restoring preserved model fields
             # 4. Don't touch non-sdd agents
             local merged
-            merged=$(jq --argjson new_agents "$example_agents" '
+            merged=$(jq \
+                --argjson new_agents "$example_agents" \
+                --arg primary_agent "$OPENCODE_ORCHESTRATOR_AGENT" \
+                --arg legacy_agent "$OPENCODE_LEGACY_ORCHESTRATOR_AGENT" '
                 # 1. Capture existing model fields from sdd-* agents (user customization)
                 (reduce ((.agent // {}) | to_entries[] |
                     select(.key | startswith("sdd-")) | select(.value.model)) as $e
@@ -374,9 +380,25 @@ setup_opencode() {
                     + $new_agents
                 ) |
 
-                # 3. Restore user model choices onto new agent definitions
+                # 3. Restore user model choices onto new agent definitions,
+                #    migrating legacy orchestrator settings to the new key.
+                if .agent[$primary_agent] then
+                    if $saved_models[$primary_agent] then
+                        .agent[$primary_agent].model = $saved_models[$primary_agent]
+                    elif $saved_models[$legacy_agent] then
+                        .agent[$primary_agent].model = $saved_models[$legacy_agent]
+                    else
+                        .
+                    end
+                else
+                    .
+                end |
                 reduce ($saved_models | to_entries[]) as $m (.;
-                    if .agent[$m.key] then .agent[$m.key].model = $m.value else . end
+                    if ($m.key != $primary_agent and $m.key != $legacy_agent) and .agent[$m.key] then
+                        .agent[$m.key].model = $m.value
+                    else
+                        .
+                    end
                 ) |
 
                 # 4. Clean up stale "agents" plural key
